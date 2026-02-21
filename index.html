@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Company Database</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background-color: #f4f4f4;
+        }
+        h2 {
+            color: #333;
+        }
+        input {
+            margin: 5px;
+            padding: 6px;
+        }
+        button {
+            padding: 6px 10px;
+            margin: 5px;
+            cursor: pointer;
+        }
+        .company-card {
+            background: white;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 5px;
+            box-shadow: 0px 0px 5px rgba(0,0,0,0.1);
+        }
+        .employee {
+            margin-left: 15px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Add Company</h2>
+
+    <input type="text" id="name" placeholder="Company Name">
+    <input type="text" id="industry" placeholder="Industry">
+    <input type="text" id="location" placeholder="Location">
+    <input type="number" id="foundedYear" placeholder="Founded Year">
+
+    <h3>Employees</h3>
+    <div id="employeeSection"></div>
+
+    <button onclick="addEmployeeField()">Add Employee</button>
+    <button onclick="createCompany()">Submit Company</button>
+
+    <hr>
+
+    <h2>All Companies</h2>
+    <button onclick="getCompanies()">Load Companies</button>
+
+    <div id="companies"></div>
+
+<script>
+    function addEmployeeField() {
+        const div = document.createElement("div");
+        div.innerHTML = `
+            <input type="text" placeholder="Employee Name" class="empName">
+            <input type="text" placeholder="Position" class="empPosition">
+            <input type="number" placeholder="Salary" class="empSalary">
+            <input type="text" placeholder="Department" class="empDept">
+            <br>
+        `;
+        document.getElementById("employeeSection").appendChild(div);
+    }
+
+    async function createCompany() {
+        const employees = [];
+        const names = document.querySelectorAll(".empName");
+        const positions = document.querySelectorAll(".empPosition");
+        const salaries = document.querySelectorAll(".empSalary");
+        const depts = document.querySelectorAll(".empDept");
+
+        for (let i = 0; i < names.length; i++) {
+            employees.push({
+                name: names[i].value,
+                position: positions[i].value,
+                salary: salaries[i].value,
+                department: depts[i].value
+            });
+        }
+
+        const companyData = {
+            name: document.getElementById("name").value,
+            industry: document.getElementById("industry").value,
+            location: document.getElementById("location").value,
+            foundedYear: document.getElementById("foundedYear").value,
+            employees: employees
+        };
+
+        const response = await fetch("/company", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(companyData)
+        });
+
+        const data = await response.json();
+        alert("Company Added Successfully!");
+        console.log(data);
+    }
+
+    async function getCompanies() {
+        const response = await fetch("/company");
+        const companies = await response.json();
+
+        const container = document.getElementById("companies");
+        container.innerHTML = "";
+
+        companies.forEach(company => {
+            const div = document.createElement("div");
+            div.className = "company-card";
+
+            div.innerHTML = `
+                <h3>${company.name}</h3>
+                <p><b>Industry:</b> ${company.industry}</p>
+                <p><b>Location:</b> ${company.location}</p>
+                <p><b>Founded:</b> ${company.foundedYear}</p>
+                <h4>Employees:</h4>
+            `;
+
+            company.employees.forEach(emp => {
+                const empDiv = document.createElement("div");
+                empDiv.className = "employee";
+                empDiv.innerHTML = `
+                    • ${emp.name} - ${emp.position} 
+                    (Dept: ${emp.department}, Salary: $${emp.salary})
+                `;
+                div.appendChild(empDiv);
+            });
+
+            container.appendChild(div);
+        });
+    }
+</script>
+
+</body>
+</html>
